@@ -72,6 +72,36 @@
   .perk-mini .title{ font-weight:700; text-transform:uppercase; letter-spacing:0.5px; font-size:11px; margin-bottom:2px; }
   .perk-mini .sub{ color:var(--muted); text-transform:uppercase; letter-spacing:0.3px; font-size:10px; line-height:1.5; }
 
+  /* --- Reseñas --- */
+  .resenas-wrap{ display:grid; grid-template-columns:340px 1fr; gap:36px; align-items:start; font-family:-apple-system,sans-serif; }
+  .resena-form{ border:1px solid var(--line); border-radius:14px; padding:20px; background:var(--card); }
+  .resena-form h3{ font-size:14px; margin-bottom:4px; font-family:inherit; }
+  .resena-ayuda{ font-size:12px; color:var(--muted); margin-bottom:12px; line-height:1.5; }
+  .star-picker{ display:flex; gap:2px; margin-bottom:12px; }
+  .star-picker button{ background:none; border:none; font-size:28px; cursor:pointer; color:#DDD8CC; padding:0 3px; line-height:1; }
+  .star-picker button.on{ color:#C7A46C; }
+  .resena-form input[type="text"], .resena-form textarea{
+    width:100%; border:1px solid var(--line); border-radius:10px; padding:10px 12px;
+    font-size:13px; font-family:inherit; margin-bottom:10px; background:#fff; color:var(--ink); resize:vertical;
+  }
+  .resena-form .btn-ink{ border:none; width:100%; text-align:center; font-size:13px; }
+  .resena-form .btn-ink:disabled{ opacity:0.5; cursor:not-allowed; }
+  .resena-msg{ font-size:12.5px; margin-top:10px; display:none; line-height:1.5; }
+  .resena-msg.ok{ color:var(--green); display:block; }
+  .resena-msg.err{ color:#C0392B; display:block; }
+  .resenas-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; font-size:13px; color:var(--muted); }
+  .resenas-head .prom{ font-size:24px; font-weight:700; color:var(--ink); }
+  .stars{ color:#C7A46C; letter-spacing:2px; font-size:14px; }
+  .stars .star{ color:#DDD8CC; }
+  .stars .star.on{ color:#C7A46C; }
+  .resena-item{ border-bottom:1px solid var(--line); padding:14px 0; }
+  .resena-item .meta{ display:flex; align-items:center; gap:10px; margin-bottom:6px; flex-wrap:wrap; }
+  .resena-item .nombre{ font-weight:700; font-size:13px; }
+  .resena-item .fecha{ font-size:11.5px; color:var(--muted); }
+  .resena-item .texto{ font-size:13px; line-height:1.6; color:#444; white-space:pre-line; }
+  .sin-resenas{ font-size:13px; color:var(--muted); padding:10px 0; }
+
+  @media (max-width:800px){ .resenas-wrap{ grid-template-columns:1fr; gap:24px; } }
   @media (max-width:620px){
     .product-top{ flex-direction:column; gap:16px; padding:16px 16px 30px; }
     .gallery{ max-width:none; margin:0 -16px; width:calc(100% + 32px); }
@@ -154,6 +184,32 @@
   No encontramos este producto.<br><br>
   <a class="btn-ink" href="categorias.html">Ver todas las categorías</a>
 </div>
+
+<section id="resenasSec" style="display:none;">
+  <h2>Opiniones de este producto</h2>
+  <div class="resenas-wrap">
+    <div class="resena-form">
+      <h3>Deja tu reseña</h3>
+      <p class="resena-ayuda">No necesitas cuenta. Si no pones tu nombre, aparecerá como "Anónimo".</p>
+      <div class="star-picker" id="starPicker" aria-label="Calificación con estrellas">
+        <button type="button" data-star="1" aria-label="1 estrella">★</button>
+        <button type="button" data-star="2" aria-label="2 estrellas">★</button>
+        <button type="button" data-star="3" aria-label="3 estrellas">★</button>
+        <button type="button" data-star="4" aria-label="4 estrellas">★</button>
+        <button type="button" data-star="5" aria-label="5 estrellas">★</button>
+      </div>
+      <input type="text" id="resNombre" maxlength="40" placeholder="Tu nombre (opcional)">
+      <textarea id="resTexto" maxlength="600" rows="4" placeholder="Cuéntanos qué te pareció el producto..."></textarea>
+      <input type="text" id="resWeb" style="display:none;" tabindex="-1" autocomplete="off">
+      <button class="btn-ink" id="btnEnviarResena">Enviar reseña</button>
+      <div class="resena-msg" id="resenaMsg"></div>
+    </div>
+    <div>
+      <div class="resenas-head" id="resenasResumen"></div>
+      <div id="listaResenas"></div>
+    </div>
+  </div>
+</section>
 
 <section id="relacionadosSec" style="display:none;">
   <h2>También te puede gustar</h2>
@@ -323,8 +379,87 @@ function __iniciarPagina(){
     }
     activarFavoritos();
     activarReveal();
+    iniciarResenas(producto.id);
   }
 
+}
+
+/* ---------- Reseñas del producto ---------- */
+async function iniciarResenas(productoId){
+  if (!resenasDisponibles()) return; // sin nube configurada no hay dónde guardarlas
+  const sec = document.getElementById("resenasSec");
+  sec.style.display = "block";
+
+  let resenas = [];
+  let estrellasSel = 5;
+  const picker = document.getElementById("starPicker");
+  const msg = document.getElementById("resenaMsg");
+
+  function pintarPicker(){
+    picker.querySelectorAll("button").forEach(b =>
+      b.classList.toggle("on", parseInt(b.dataset.star, 10) <= estrellasSel));
+  }
+  picker.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-star]");
+    if (!b) return;
+    estrellasSel = parseInt(b.dataset.star, 10);
+    pintarPicker();
+  });
+  pintarPicker();
+
+  function pintarResenas(){
+    const resumen = document.getElementById("resenasResumen");
+    const lista = document.getElementById("listaResenas");
+    if (!resenas.length) {
+      resumen.innerHTML = "";
+      lista.innerHTML = '<div class="sin-resenas">Aún no hay reseñas. ¡Sé la primera persona en opinar!</div>';
+      return;
+    }
+    const prom = resenas.reduce((s, r) => s + r.estrellas, 0) / resenas.length;
+    resumen.innerHTML = `
+      <span class="prom">${prom.toFixed(1)}</span>
+      ${estrellasHTML(Math.round(prom))}
+      <span>${resenas.length} ${resenas.length === 1 ? "reseña" : "reseñas"}</span>`;
+    lista.innerHTML = resenas.map(r => `
+      <div class="resena-item">
+        <div class="meta">
+          ${estrellasHTML(r.estrellas)}
+          <span class="nombre">${escaparHTML(r.nombre || "Anónimo")}</span>
+          <span class="fecha">${fechaResena(r.created_at)}</span>
+        </div>
+        <div class="texto">${escaparHTML(r.texto)}</div>
+      </div>`).join("");
+  }
+
+  document.getElementById("btnEnviarResena").addEventListener("click", async () => {
+    const btn = document.getElementById("btnEnviarResena");
+    const texto = document.getElementById("resTexto").value.trim();
+    msg.className = "resena-msg";
+    if (document.getElementById("resWeb").value) return; // trampa anti-bots
+    if (!texto) {
+      msg.textContent = "Escribe tu opinión antes de enviar.";
+      msg.classList.add("err");
+      return;
+    }
+    btn.disabled = true; btn.textContent = "Enviando…";
+    try {
+      const nueva = await enviarResena(productoId, document.getElementById("resNombre").value, estrellasSel, texto);
+      resenas.unshift(nueva);
+      pintarResenas();
+      document.getElementById("resTexto").value = "";
+      document.getElementById("resNombre").value = "";
+      estrellasSel = 5; pintarPicker();
+      msg.textContent = "¡Gracias! Tu reseña ya está publicada.";
+      msg.classList.add("ok");
+    } catch(e){
+      msg.textContent = "No se pudo enviar. Revisa tu conexión e intenta de nuevo.";
+      msg.classList.add("err");
+    }
+    btn.disabled = false; btn.textContent = "Enviar reseña";
+  });
+
+  resenas = await cargarResenas(productoId);
+  pintarResenas();
 }
 arrancarTienda(__iniciarPagina);
 </script>

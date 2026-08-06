@@ -399,6 +399,53 @@ function renderPerks(){
     </div>`).join("");
 }
 
+/* ---------- RESEÑAS DE PRODUCTOS (anónimas, guardadas en la nube) ---------- */
+function resenasDisponibles(){
+  return typeof SUPABASE_URL !== "undefined" && !!SUPABASE_URL && !!SUPABASE_KEY;
+}
+async function cargarResenas(productoId){
+  if (!resenasDisponibles()) return [];
+  try {
+    const r = await fetch(
+      `${SUPABASE_URL}/rest/v1/resenas?producto=eq.${encodeURIComponent(productoId)}&select=id,nombre,estrellas,texto,created_at&order=created_at.desc&limit=100`,
+      { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY } }
+    );
+    if (!r.ok) return [];
+    return await r.json();
+  } catch(e){ return []; }
+}
+async function enviarResena(productoId, nombre, estrellas, texto){
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/resenas`, {
+    method: "POST",
+    headers: {
+      apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY,
+      "Content-Type": "application/json", Prefer: "return=representation"
+    },
+    body: JSON.stringify({
+      producto: productoId,
+      nombre: (nombre || "").trim().slice(0, 40) || null,
+      estrellas: estrellas,
+      texto: texto.trim().slice(0, 600)
+    })
+  });
+  if (!r.ok) throw new Error("No se pudo enviar la reseña");
+  const filas = await r.json();
+  return filas[0];
+}
+/* Texto escrito por visitantes: siempre se escapa antes de pintarlo */
+function escaparHTML(s){
+  return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+function estrellasHTML(n){
+  let s = "";
+  for (let i = 1; i <= 5; i++) s += `<span class="star ${i <= n ? "on" : ""}">★</span>`;
+  return `<span class="stars">${s}</span>`;
+}
+function fechaResena(iso){
+  try { return new Date(iso).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" }); }
+  catch(e){ return ""; }
+}
+
 /* ---------- ORDEN Y VISIBILIDAD DE SECCIONES DEL INICIO ---------- */
 function ordenarSecciones(){
   const lista = CONFIG.secciones || [];

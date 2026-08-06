@@ -201,6 +201,7 @@
   <button class="tab" data-tab="categorias">Categorías</button>
   <button class="tab" data-tab="inicio">Página de inicio</button>
   <button class="tab" data-tab="diseno">Diseño y textos</button>
+  <button class="tab" data-tab="resenas">Reseñas</button>
   <button class="tab" data-tab="publicar">Nube y respaldo</button>
 </div>
 
@@ -346,6 +347,24 @@
       <label>Número <small>(52 + 10 dígitos, sin espacios)</small></label>
       <input type="text" id="waNumero" placeholder="526642867257">
     </div>
+  </div>
+
+  <!-- ==================== RESEÑAS ==================== -->
+  <div class="panel" id="panel-resenas">
+    <h2 class="serif">Reseñas de productos</h2>
+    <p class="ayuda">Aquí aparecen todas las opiniones que dejan tus clientes en las páginas de producto. Puedes eliminar la que quieras y desaparece de la tienda al instante.</p>
+
+    <div class="fila" style="margin-bottom:14px;">
+      <div style="flex:2;">
+        <select id="filtroResenas" onchange="pintarResenasAdmin()">
+          <option value="">Todos los productos</option>
+        </select>
+      </div>
+      <div style="flex:0;"><button class="btn mini sec" onclick="cargarResenasAdmin()">↻ Actualizar</button></div>
+    </div>
+
+    <div id="avisoResenas" class="aviso rojo" style="display:none;"></div>
+    <div id="listaResenasAdmin"></div>
   </div>
 
   <!-- ==================== NUBE Y RESPALDO ==================== -->
@@ -655,6 +674,7 @@ document.getElementById("tabs").addEventListener("click", (e) => {
   document.querySelectorAll(".panel").forEach(x => x.classList.remove("visible"));
   document.getElementById("panel-" + t.dataset.tab).classList.add("visible");
   if (t.dataset.tab === "publicar") pintarResumen();
+  if (t.dataset.tab === "resenas") cargarResenasAdmin();
 });
 
 /* ============================================================
@@ -1087,6 +1107,93 @@ document.getElementById("footDesc").addEventListener("input", (e) => { D.config.
 document.getElementById("footIG").addEventListener("input", (e) => { D.config.footer.instagram = e.target.value.trim(); guardarBorrador(); });
 document.getElementById("footFB").addEventListener("input", (e) => { D.config.footer.facebook = e.target.value.trim(); guardarBorrador(); });
 document.getElementById("waNumero").addEventListener("input", (e) => { D.config.whatsapp = e.target.value.replace(/\D/g, ""); guardarBorrador(); });
+
+/* ============================================================
+   RESEÑAS — se leen de la tabla "resenas"; solo el admin
+   (con su sesión iniciada) puede eliminarlas
+   ============================================================ */
+let RESENAS = null;
+
+function escaparTexto(s){
+  return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+function estrellitas(n){
+  return `<span style="color:#C7A46C; letter-spacing:2px;">${"★".repeat(n)}</span><span style="color:#DDD8CC; letter-spacing:2px;">${"★".repeat(5 - n)}</span>`;
+}
+function nombreProductoResena(id){
+  const p = D.catalogo.find(x => x.id === id);
+  return p ? p.nombre : id + " (producto ya no existe)";
+}
+
+async function cargarResenasAdmin(){
+  const aviso = document.getElementById("avisoResenas");
+  const lista = document.getElementById("listaResenasAdmin");
+  aviso.style.display = "none";
+  lista.innerHTML = '<p class="ayuda">Cargando reseñas…</p>';
+
+  const { data, error } = await sb.from("resenas")
+    .select("id, producto, nombre, estrellas, texto, created_at")
+    .order("created_at", { ascending: false })
+    .limit(1000);
+
+  if (error) {
+    RESENAS = null;
+    lista.innerHTML = "";
+    aviso.style.display = "block";
+    aviso.innerHTML = `<b>No se pudieron cargar las reseñas.</b> (${escaparTexto(error.message)})<br>
+      Si es la primera vez que usas esta pestaña, corre el archivo <b>supabase-resenas.sql</b> en el
+      <b>SQL Editor</b> de Supabase (igual que hiciste con supabase-setup.sql) y vuelve a tocar "Actualizar".`;
+    return;
+  }
+
+  RESENAS = data || [];
+  // Llenar el filtro solo con productos que tienen reseñas
+  const filtro = document.getElementById("filtroResenas");
+  const seleccionado = filtro.value;
+  const ids = [...new Set(RESENAS.map(r => r.producto))];
+  filtro.innerHTML = '<option value="">Todos los productos</option>' +
+    ids.map(id => `<option value="${escaparTexto(id)}">${escaparTexto(nombreProductoResena(id))}</option>`).join("");
+  if (ids.includes(seleccionado)) filtro.value = seleccionado;
+  pintarResenasAdmin();
+}
+
+function pintarResenasAdmin(){
+  if (!RESENAS) return;
+  const filtro = document.getElementById("filtroResenas").value;
+  const lista = document.getElementById("listaResenasAdmin");
+  const visibles = filtro ? RESENAS.filter(r => r.producto === filtro) : RESENAS;
+
+  if (!visibles.length) {
+    lista.innerHTML = '<p class="ayuda">No hay reseñas todavía. Cuando alguien opine en la tienda, aparecerá aquí.</p>';
+    return;
+  }
+  lista.innerHTML = visibles.map(r => {
+    const fecha = new Date(r.created_at).toLocaleString("es-MX", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    return `
+    <div class="card" style="display:flex; gap:14px; align-items:flex-start; justify-content:space-between;">
+      <div style="min-width:0;">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:4px;">${escaparTexto(nombreProductoResena(r.producto))}</div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px;">
+          ${estrellitas(r.estrellas)}
+          <b style="font-size:13px;">${escaparTexto(r.nombre || "Anónimo")}</b>
+          <span style="font-size:11.5px; color:var(--muted);">${fecha}</span>
+        </div>
+        <div style="font-size:13px; line-height:1.6; white-space:pre-line;">${escaparTexto(r.texto)}</div>
+      </div>
+      <button class="btn mini rojo" style="flex-shrink:0;" onclick="eliminarResena(${r.id})">Eliminar</button>
+    </div>`;
+  }).join("");
+}
+
+async function eliminarResena(id){
+  const r = (RESENAS || []).find(x => x.id === id);
+  if (!r) return;
+  if (!confirm(`¿Eliminar esta reseña de "${r.nombre || "Anónimo"}"? Desaparecerá de la tienda.`)) return;
+  const { error } = await sb.from("resenas").delete().eq("id", id);
+  if (error) { alert("No se pudo eliminar: " + error.message); return; }
+  RESENAS = RESENAS.filter(x => x.id !== id);
+  pintarResenasAdmin();
+}
 
 /* ============================================================
    NUBE Y RESPALDO
