@@ -1,6 +1,9 @@
 -- ============================================================
 -- YVENNE — Reseñas de productos (pégalo completo en el
 -- SQL Editor de tu proyecto de Supabase y dale RUN una sola vez)
+--
+-- Si ya lo corriste antes, puedes volver a correrlo sin problema:
+-- todo está hecho para no duplicar ni borrar nada.
 -- ============================================================
 
 -- 1) Tabla de reseñas
@@ -12,6 +15,9 @@ create table if not exists public.resenas (
   texto text not null check (char_length(texto) between 1 and 600),
   created_at timestamptz not null default now()
 );
+
+-- Fotos que sube quien deja la reseña (lista de links)
+alter table public.resenas add column if not exists fotos jsonb not null default '[]'::jsonb;
 
 create index if not exists resenas_producto_idx on public.resenas (producto, created_at desc);
 
@@ -34,3 +40,11 @@ create policy "resenas borrar solo admin"
   on public.resenas for delete
   to authenticated
   using (true);
+
+-- 3) Fotos de las reseñas: cualquiera puede subir, pero SOLO dentro
+--    de la carpeta "resenas/" del bucket de fotos. El resto de tus
+--    fotos (productos, portada) siguen siendo solo tuyas.
+drop policy if exists "fotos resenas subir cualquiera" on storage.objects;
+create policy "fotos resenas subir cualquiera"
+  on storage.objects for insert
+  with check (bucket_id = 'fotos' and name like 'resenas/%');

@@ -2,6 +2,7 @@
 :root{
   --cream:#FFFFFF; --card:#FFFFFF; --line:#E5E5E5;
   --ink:#111111; --muted:#8A8A8A; --accent:#111111; --green:#3F6B4A;
+  --star:#C7A46C; --star-off:#DDD8CC;
 }
 *{box-sizing:border-box; margin:0; padding:0;}
 html{ color-scheme: light only; background:#FFFFFF; }

@@ -338,6 +338,10 @@
         <div><label>Bordes</label><input type="color" id="colLineas"></div>
         <div><label>Texto secundario</label><input type="color" id="colGris"></div>
         <div><label>Botón WhatsApp</label><input type="color" id="colVerde"></div>
+        <div><label>Estrellas de reseñas</label><input type="color" id="colEstrellas"></div>
+      </div>
+      <div class="ayuda" style="display:flex; align-items:center; gap:8px; margin-top:10px;">
+        Se verán así: <span id="pvEstrellas" style="font-size:19px; letter-spacing:2px;"></span>
       </div>
       <button class="btn mini sec" style="margin-top:14px;" onclick="coloresOriginales()">Volver a los colores originales</button>
     </div>
@@ -1136,11 +1140,17 @@ function pintarPerks(){
 /* ============================================================
    DISEÑO Y TEXTOS
    ============================================================ */
-const COLORES_ORIGINALES = { fondo:"#FFFFFF", tinta:"#111111", lineas:"#E5E5E5", gris:"#8A8A8A", verde:"#3F6B4A" };
-const MAPA_COLOR = { colFondo:"fondo", colTinta:"tinta", colLineas:"lineas", colGris:"gris", colVerde:"verde" };
+const COLORES_ORIGINALES = { fondo:"#FFFFFF", tinta:"#111111", lineas:"#E5E5E5", gris:"#8A8A8A", verde:"#3F6B4A", estrellas:"#C7A46C" };
+const MAPA_COLOR = { colFondo:"fondo", colTinta:"tinta", colLineas:"lineas", colGris:"gris", colVerde:"verde", colEstrellas:"estrellas" };
 
+function colorEstrellas(){ return D.config.colores.estrellas || COLORES_ORIGINALES.estrellas; }
+function pintarVistaEstrellas(){
+  document.getElementById("pvEstrellas").innerHTML =
+    `<span style="color:${colorEstrellas()};">★★★★</span><span style="color:#DDD8CC;">★</span>`;
+}
 function pintarDiseno(){
   Object.entries(MAPA_COLOR).forEach(([id, k]) => document.getElementById(id).value = D.config.colores[k] || COLORES_ORIGINALES[k]);
+  pintarVistaEstrellas();
   document.getElementById("marqueeTxt").value = D.config.marquee || "";
   document.getElementById("footDesc").value = D.config.footer.descripcion || "";
   document.getElementById("footIG").value = D.config.footer.instagram || "";
@@ -1148,7 +1158,11 @@ function pintarDiseno(){
   document.getElementById("waNumero").value = D.config.whatsapp || "";
 }
 Object.entries(MAPA_COLOR).forEach(([id, k]) => {
-  document.getElementById(id).addEventListener("change", (e) => { D.config.colores[k] = e.target.value; guardarBorrador(); });
+  document.getElementById(id).addEventListener("input", (e) => {
+    D.config.colores[k] = e.target.value;
+    guardarBorrador();
+    if (k === "estrellas") { pintarVistaEstrellas(); if (RESENAS) pintarResenasAdmin(); }
+  });
 });
 function coloresOriginales(){
   D.config.colores = { ...COLORES_ORIGINALES };
@@ -1170,7 +1184,7 @@ function escaparTexto(s){
   return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 }
 function estrellitas(n){
-  return `<span style="color:#C7A46C; letter-spacing:2px;">${"★".repeat(n)}</span><span style="color:#DDD8CC; letter-spacing:2px;">${"★".repeat(5 - n)}</span>`;
+  return `<span style="color:${colorEstrellas()}; letter-spacing:2px;">${"★".repeat(n)}</span><span style="color:#DDD8CC; letter-spacing:2px;">${"★".repeat(5 - n)}</span>`;
 }
 function nombreProductoResena(id){
   const p = D.catalogo.find(x => x.id === id);
@@ -1184,7 +1198,7 @@ async function cargarResenasAdmin(){
   lista.innerHTML = '<p class="ayuda">Cargando reseñas…</p>';
 
   const { data, error } = await sb.from("resenas")
-    .select("id, producto, nombre, estrellas, texto, created_at")
+    .select("id, producto, nombre, estrellas, texto, fotos, created_at")
     .order("created_at", { ascending: false })
     .limit(1000);
 
@@ -1221,6 +1235,7 @@ function pintarResenasAdmin(){
   }
   lista.innerHTML = visibles.map(r => {
     const fecha = new Date(r.created_at).toLocaleString("es-MX", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    const fotos = Array.isArray(r.fotos) ? r.fotos : [];
     return `
     <div class="card" style="display:flex; gap:14px; align-items:flex-start; justify-content:space-between;">
       <div style="min-width:0;">
@@ -1231,6 +1246,11 @@ function pintarResenasAdmin(){
           <span style="font-size:11.5px; color:var(--muted);">${fecha}</span>
         </div>
         <div style="font-size:13px; line-height:1.6; white-space:pre-line;">${escaparTexto(r.texto)}</div>
+        ${fotos.length ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">${fotos.map(f =>
+          `<a href="${escaparTexto(f)}" target="_blank" rel="noopener" title="Ver la foto en grande">
+             <img src="${escaparTexto(f)}" alt="Foto de la reseña" loading="lazy"
+               style="width:70px; height:70px; object-fit:cover; border-radius:9px; border:1px solid var(--line); display:block;">
+           </a>`).join("")}</div>` : ""}
       </div>
       <button class="btn mini rojo" style="flex-shrink:0;" onclick="eliminarResena(${r.id})">Eliminar</button>
     </div>`;
@@ -1240,9 +1260,18 @@ function pintarResenasAdmin(){
 async function eliminarResena(id){
   const r = (RESENAS || []).find(x => x.id === id);
   if (!r) return;
-  if (!confirm(`¿Eliminar esta reseña de "${r.nombre || "Anónimo"}"? Desaparecerá de la tienda.`)) return;
+  const fotos = Array.isArray(r.fotos) ? r.fotos : [];
+  const aviso = fotos.length ? ` Se borrarán también sus ${fotos.length} foto(s).` : "";
+  if (!confirm(`¿Eliminar esta reseña de "${r.nombre || "Anónimo"}"? Desaparecerá de la tienda.` + aviso)) return;
   const { error } = await sb.from("resenas").delete().eq("id", id);
   if (error) { alert("No se pudo eliminar: " + error.message); return; }
+  /* Las fotos ya no le sirven a nadie: se borran del almacenamiento */
+  if (fotos.length) {
+    const rutas = fotos
+      .map(f => (f.split("/object/public/fotos/")[1] || "").split("?")[0])
+      .filter(Boolean);
+    if (rutas.length) await sb.storage.from("fotos").remove(rutas);
+  }
   RESENAS = RESENAS.filter(x => x.id !== id);
   pintarResenasAdmin();
 }

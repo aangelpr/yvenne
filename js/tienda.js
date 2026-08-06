@@ -14,6 +14,7 @@ function aplicarColores(){
   if (c.lineas) r.setProperty("--line", c.lineas);
   if (c.gris)   r.setProperty("--muted", c.gris);
   if (c.verde)  r.setProperty("--green", c.verde);
+  if (c.estrellas) r.setProperty("--star", c.estrellas);
 }
 aplicarColores();
 
@@ -405,16 +406,21 @@ function resenasDisponibles(){
 }
 async function cargarResenas(productoId){
   if (!resenasDisponibles()) return [];
-  try {
+  const pedir = async (campos) => {
     const r = await fetch(
-      `${SUPABASE_URL}/rest/v1/resenas?producto=eq.${encodeURIComponent(productoId)}&select=id,nombre,estrellas,texto,created_at&order=created_at.desc&limit=100`,
+      `${SUPABASE_URL}/rest/v1/resenas?producto=eq.${encodeURIComponent(productoId)}&select=${campos}&order=created_at.desc&limit=100`,
       { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY } }
     );
-    if (!r.ok) return [];
-    return await r.json();
+    return r.ok ? await r.json() : null;
+  };
+  try {
+    const con = await pedir("id,nombre,estrellas,texto,fotos,created_at");
+    if (con) return con;
+    /* Si aún no se ha corrido el SQL de fotos, las reseñas se leen sin ellas */
+    return (await pedir("id,nombre,estrellas,texto,created_at")) || [];
   } catch(e){ return []; }
 }
-async function enviarResena(productoId, nombre, estrellas, texto){
+async function enviarResena(productoId, nombre, estrellas, texto, fotos){
   const r = await fetch(`${SUPABASE_URL}/rest/v1/resenas`, {
     method: "POST",
     headers: {
@@ -425,12 +431,47 @@ async function enviarResena(productoId, nombre, estrellas, texto){
       producto: productoId,
       nombre: (nombre || "").trim().slice(0, 40) || null,
       estrellas: estrellas,
-      texto: texto.trim().slice(0, 600)
+      texto: texto.trim().slice(0, 600),
+      fotos: fotos || []
     })
   });
   if (!r.ok) throw new Error("No se pudo enviar la reseña");
   const filas = await r.json();
   return filas[0];
+}
+
+/* Fotos de reseñas: se encogen en el navegador antes de subirlas
+   (así pesan poco y suben rápido aunque sea con datos móviles) */
+function comprimirFotoResena(file, maxLado, calidad){
+  return new Promise((res, rej) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const esc = Math.min(1, maxLado / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * esc); c.height = Math.round(img.height * esc);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? res(b) : rej(new Error("No se pudo procesar la imagen")), "image/jpeg", calidad);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("Archivo no válido")); };
+    img.src = url;
+  });
+}
+/* Sube la foto a la carpeta "resenas/" del bucket público de fotos */
+async function subirFotoResena(file){
+  const blob = await comprimirFotoResena(file, 1200, 0.75);
+  const ruta = `resenas/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+  const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${ruta.replace(/^/, "fotos/")}`, {
+    method: "POST",
+    headers: {
+      apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY,
+      "Content-Type": "image/jpeg", "x-upsert": "false"
+    },
+    body: blob
+  });
+  if (!r.ok) throw new Error("No se pudo subir la foto");
+  return `${SUPABASE_URL}/storage/v1/object/public/fotos/${ruta}`;
 }
 /* Texto escrito por visitantes: siempre se escapa antes de pintarlo */
 function escaparHTML(s){
