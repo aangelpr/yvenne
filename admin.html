@@ -299,6 +299,21 @@
     </div>
 
     <div class="card">
+      <h3>Categorías del inicio</h3>
+      <p class="ayuda">Elige cómo se ven las categorías en la página de inicio. En círculos, la foto siempre se acomoda para caber completa.</p>
+      <label>Forma</label>
+      <select id="catForma">
+        <option value="cuadros">Cuadros (como ahora)</option>
+        <option value="circulos">Círculos</option>
+      </select>
+      <div id="catTamanoZona" style="display:none;">
+        <label>Tamaño del círculo <small>(<span id="catTamanoVal">110</span> px)</small></label>
+        <input type="range" id="catTamano" min="70" max="180" step="5" value="110" style="width:100%;">
+      </div>
+      <div id="catPreview" style="display:flex; gap:14px; align-items:flex-start; margin-top:14px; flex-wrap:wrap;"></div>
+    </div>
+
+    <div class="card">
       <h3>Secciones del inicio</h3>
       <p class="ayuda" style="margin-bottom:12px;">Palomea las que quieres mostrar y usa las flechas para cambiar el orden.</p>
       <div id="listaSecciones"></div>
@@ -972,8 +987,45 @@ function pintarInicio(){
   document.getElementById("heroAjuste").value = h.ajuste === "completa" ? "completa" : "cubrir";
   document.getElementById("heroPosX").value = h.posX === undefined ? 50 : h.posX;
   document.getElementById("heroPosY").value = h.posY === undefined ? 50 : h.posY;
-  mostrarZonasHero(); pintarHeroPreview(); pintarSecciones(); pintarPerks();
+  mostrarZonasHero(); pintarHeroPreview(); pintarSecciones(); pintarPerks(); pintarCatVista();
 }
+
+/* ---------- Forma y tamaño de las categorías del inicio ---------- */
+function vistaCategorias(){
+  if (!D.config.categoriasVista) D.config.categoriasVista = { forma: "cuadros", tamano: 110 };
+  return D.config.categoriasVista;
+}
+function pintarCatVista(){
+  const v = vistaCategorias();
+  document.getElementById("catForma").value = v.forma || "cuadros";
+  document.getElementById("catTamano").value = v.tamano || 110;
+  document.getElementById("catTamanoVal").textContent = v.tamano || 110;
+  const esCirculo = v.forma === "circulos";
+  document.getElementById("catTamanoZona").style.display = esCirculo ? "block" : "none";
+
+  /* Vista previa con las primeras categorías reales (a media escala) */
+  const t = Math.round((v.tamano || 110) * 0.62);
+  document.getElementById("catPreview").innerHTML = D.categorias.slice(0, 4).map(c => {
+    const fondo = c.img
+      ? (esCirculo ? `background:url('${c.img}') center/72% no-repeat #fff;` : `background:url('${c.img}') center/cover no-repeat;`)
+      : `background:${c.grad};`;
+    return `
+    <div style="text-align:center; width:${esCirculo ? t : 72}px;">
+      <div style="${fondo} width:${esCirculo ? t : 72}px; height:${esCirculo ? t : 61}px;
+        border-radius:${esCirculo ? "50%" : "10px"}; border:1px solid var(--line);"></div>
+      <div style="font-size:10px; margin-top:5px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${c.nombre}</div>
+    </div>`;
+  }).join("");
+}
+document.getElementById("catForma").addEventListener("change", (e) => {
+  vistaCategorias().forma = e.target.value;
+  guardarBorrador(); pintarCatVista();
+});
+document.getElementById("catTamano").addEventListener("input", (e) => {
+  vistaCategorias().tamano = parseInt(e.target.value, 10);
+  guardarBorrador(); pintarCatVista();
+});
+
 function mostrarZonasHero(){
   const tipo = document.getElementById("heroTipo").value;
   document.getElementById("heroGradZona").style.display = tipo === "gradiente" ? "block" : "none";

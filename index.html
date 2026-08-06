@@ -102,6 +102,18 @@
   .cat-thumb{ aspect-ratio:1/0.85; }
   .cat-card .name{ font-family:-apple-system,sans-serif; font-size:13px; font-weight:600; padding:12px 8px; }
 
+  /* Categorías en círculos (forma y tamaño se eligen en el panel) */
+  .cat-grid.circulos{ display:flex; flex-wrap:wrap; gap:22px 28px; justify-content:center; }
+  .cat-grid.circulos .cat-card{
+    background:transparent; border:none; border-radius:0; overflow:visible;
+    width:var(--cat-size, 110px);
+  }
+  .cat-grid.circulos .cat-thumb{
+    width:var(--cat-size, 110px); height:var(--cat-size, 110px); aspect-ratio:auto;
+    border-radius:50%; border:1px solid var(--line); overflow:hidden;
+  }
+  .cat-grid.circulos .cat-card .name{ padding:10px 2px 0; }
+
   /* Perks */
   .perks{
     display:grid; grid-template-columns:repeat(4,1fr); gap:24px;
@@ -123,6 +135,9 @@
     .hero-text h1{ font-size:30px; }
     .hero-img{ aspect-ratio:16/10; padding:24px 20px; }
     .cat-grid{ grid-template-columns:repeat(3,1fr); gap:10px; }
+    .cat-grid.circulos{ gap:14px 12px; }
+    .cat-grid.circulos .cat-card{ width:min(var(--cat-size, 110px), 27vw); }
+    .cat-grid.circulos .cat-thumb{ width:min(var(--cat-size, 110px), 27vw); height:min(var(--cat-size, 110px), 27vw); }
     .perks{ padding:24px 16px 40px; }
   }
 </style>
@@ -234,9 +249,22 @@ function __iniciarPagina(){
   ordenarSecciones();
 
   // Categorías (todas, enlazadas a su página)
-  document.getElementById("catGrid").innerHTML = CATEGORIAS.map(c => `
+  // Forma y tamaño se eligen en el panel (CONFIG.categoriasVista)
+  const vistaCat = CONFIG.categoriasVista || {};
+  const catGrid = document.getElementById("catGrid");
+  const esCirculo = vistaCat.forma === "circulos";
+  catGrid.classList.toggle("circulos", esCirculo);
+  if (esCirculo) catGrid.style.setProperty("--cat-size", (vistaCat.tamano || 110) + "px");
+  const fondoCat = (c) => {
+    if (!c.img) return `background:${c.grad};`;
+    // En círculo la imagen se encoge para caber completa; en cuadro llena el marco
+    return esCirculo
+      ? `background:url('${c.img}') center/72% no-repeat #fff;`
+      : `background:url('${c.img}') center/cover no-repeat;`;
+  };
+  catGrid.innerHTML = CATEGORIAS.map(c => `
     <a class="cat-card" href="categoria.html?cat=${c.id}">
-      <div class="cat-thumb" style="${c.img ? `background:url('${c.img}') center/cover no-repeat;` : `background:${c.grad};`}"></div>
+      <div class="cat-thumb" style="${fondoCat(c)}"></div>
       <div class="name">${c.nombre}</div>
     </a>`).join("");
 
