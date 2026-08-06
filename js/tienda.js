@@ -458,21 +458,46 @@ function comprimirFotoResena(file, maxLado, calidad){
     img.src = url;
   });
 }
-/* Sube la foto a la carpeta "resenas/" del bucket público de fotos */
-async function subirFotoResena(file){
-  const blob = await comprimirFotoResena(file, 1200, 0.75);
-  const ruta = `resenas/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
-  const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${ruta.replace(/^/, "fotos/")}`, {
+/* Peso máximo de un video de reseña (los videos no se pueden encoger
+   en el navegador, así que se limita para que no llenen tu nube) */
+const MAX_MB_VIDEO_RESENA = 20;
+
+function esVideoResena(x){
+  const s = typeof x === "string" ? x : (x && x.type) || "";
+  return typeof x === "string"
+    ? /\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(x)
+    : s.startsWith("video/");
+}
+
+/* Sube la foto o el video a la carpeta "resenas/" del bucket público */
+async function subirArchivoResena(file){
+  let cuerpo, ext, tipo;
+  if (esVideoResena(file)) {
+    if (file.size > MAX_MB_VIDEO_RESENA * 1024 * 1024) {
+      throw new Error(`El video pesa más de ${MAX_MB_VIDEO_RESENA} MB`);
+    }
+    cuerpo = file;
+    tipo = file.type || "video/mp4";
+    ext = (file.name.split(".").pop() || "mp4").toLowerCase().slice(0, 4);
+  } else {
+    cuerpo = await comprimirFotoResena(file, 1200, 0.75);
+    tipo = "image/jpeg";
+    ext = "jpg";
+  }
+  const ruta = `resenas/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const r = await fetch(`${SUPABASE_URL}/storage/v1/object/fotos/${ruta}`, {
     method: "POST",
     headers: {
       apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY,
-      "Content-Type": "image/jpeg", "x-upsert": "false"
+      "Content-Type": tipo, "x-upsert": "false"
     },
-    body: blob
+    body: cuerpo
   });
-  if (!r.ok) throw new Error("No se pudo subir la foto");
+  if (!r.ok) throw new Error("No se pudo subir el archivo");
   return `${SUPABASE_URL}/storage/v1/object/public/fotos/${ruta}`;
 }
+/* Nombre anterior, por si alguna página vieja lo sigue llamando */
+const subirFotoResena = subirArchivoResena;
 /* Texto escrito por visitantes: siempre se escapa antes de pintarlo */
 function escaparHTML(s){
   return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));

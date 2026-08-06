@@ -371,7 +371,7 @@
   <!-- ==================== RESEÑAS ==================== -->
   <div class="panel" id="panel-resenas">
     <h2 class="serif">Reseñas de productos</h2>
-    <p class="ayuda">Aquí aparecen todas las opiniones que dejan tus clientes en las páginas de producto. Puedes eliminar la que quieras y desaparece de la tienda al instante.</p>
+    <p class="ayuda">Aquí aparecen todas las opiniones que dejan tus clientes en las páginas de producto, con las fotos o videos que hayan subido. Puedes eliminar la que quieras y desaparece de la tienda al instante.</p>
 
     <div class="fila" style="margin-bottom:14px;">
       <div style="flex:2;">
@@ -1186,6 +1186,7 @@ function escaparTexto(s){
 function estrellitas(n){
   return `<span style="color:${colorEstrellas()}; letter-spacing:2px;">${"★".repeat(n)}</span><span style="color:#DDD8CC; letter-spacing:2px;">${"★".repeat(5 - n)}</span>`;
 }
+function esVideoResena(url){ return /\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(url || ""); }
 function nombreProductoResena(id){
   const p = D.catalogo.find(x => x.id === id);
   return p ? p.nombre : id + " (producto ya no existe)";
@@ -1246,11 +1247,17 @@ function pintarResenasAdmin(){
           <span style="font-size:11.5px; color:var(--muted);">${fecha}</span>
         </div>
         <div style="font-size:13px; line-height:1.6; white-space:pre-line;">${escaparTexto(r.texto)}</div>
-        ${fotos.length ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">${fotos.map(f =>
-          `<a href="${escaparTexto(f)}" target="_blank" rel="noopener" title="Ver la foto en grande">
-             <img src="${escaparTexto(f)}" alt="Foto de la reseña" loading="lazy"
-               style="width:70px; height:70px; object-fit:cover; border-radius:9px; border:1px solid var(--line); display:block;">
-           </a>`).join("")}</div>` : ""}
+        ${fotos.length ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">${fotos.map(f => {
+          const marco = "width:70px; height:70px; object-fit:cover; border-radius:9px; border:1px solid var(--line); display:block; background:#000;";
+          return esVideoResena(f)
+            ? `<a href="${escaparTexto(f)}" target="_blank" rel="noopener" title="Ver el video" style="position:relative; display:block;">
+                 <video src="${escaparTexto(f)}#t=0.1" muted playsinline preload="metadata" style="${marco}"></video>
+                 <span style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#fff; text-shadow:0 1px 6px rgba(0,0,0,0.6); font-size:20px;">▶</span>
+               </a>`
+            : `<a href="${escaparTexto(f)}" target="_blank" rel="noopener" title="Ver la foto en grande">
+                 <img src="${escaparTexto(f)}" alt="Foto de la reseña" loading="lazy" style="${marco}">
+               </a>`;
+        }).join("")}</div>` : ""}
       </div>
       <button class="btn mini rojo" style="flex-shrink:0;" onclick="eliminarResena(${r.id})">Eliminar</button>
     </div>`;
@@ -1261,7 +1268,7 @@ async function eliminarResena(id){
   const r = (RESENAS || []).find(x => x.id === id);
   if (!r) return;
   const fotos = Array.isArray(r.fotos) ? r.fotos : [];
-  const aviso = fotos.length ? ` Se borrarán también sus ${fotos.length} foto(s).` : "";
+  const aviso = fotos.length ? ` Se borrarán también sus ${fotos.length} archivo(s) adjuntos.` : "";
   if (!confirm(`¿Eliminar esta reseña de "${r.nombre || "Anónimo"}"? Desaparecerá de la tienda.` + aviso)) return;
   const { error } = await sb.from("resenas").delete().eq("id", id);
   if (error) { alert("No se pudo eliminar: " + error.message); return; }
