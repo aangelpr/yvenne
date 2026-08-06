@@ -300,7 +300,7 @@
 
     <div class="card">
       <h3>Categorías del inicio</h3>
-      <p class="ayuda">Elige cómo se ven las categorías en la página de inicio. En círculos, la foto siempre se acomoda para caber completa.</p>
+      <p class="ayuda">Elige cómo se ven las categorías en la página de inicio. La foto siempre llena todo el círculo, sin espacios en blanco.</p>
       <label>Forma</label>
       <select id="catForma">
         <option value="cuadros">Cuadros (como ahora)</option>
@@ -1007,7 +1007,7 @@ function pintarCatVista(){
   const t = Math.round((v.tamano || 110) * 0.62);
   document.getElementById("catPreview").innerHTML = D.categorias.slice(0, 4).map(c => {
     const fondo = c.img
-      ? (esCirculo ? `background:url('${c.img}') center/72% no-repeat #fff;` : `background:url('${c.img}') center/cover no-repeat;`)
+      ? `background:url('${c.img}') center/cover no-repeat;`
       : `background:${c.grad};`;
     return `
     <div style="text-align:center; width:${esCirculo ? t : 72}px;">

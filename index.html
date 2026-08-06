@@ -255,13 +255,10 @@ function __iniciarPagina(){
   const esCirculo = vistaCat.forma === "circulos";
   catGrid.classList.toggle("circulos", esCirculo);
   if (esCirculo) catGrid.style.setProperty("--cat-size", (vistaCat.tamano || 110) + "px");
-  const fondoCat = (c) => {
-    if (!c.img) return `background:${c.grad};`;
-    // En círculo la imagen se encoge para caber completa; en cuadro llena el marco
-    return esCirculo
-      ? `background:url('${c.img}') center/72% no-repeat #fff;`
-      : `background:url('${c.img}') center/cover no-repeat;`;
-  };
+  // La foto siempre llena todo el marco (círculo o cuadro), sin espacios en blanco
+  const fondoCat = (c) => c.img
+    ? `background:url('${c.img}') center/cover no-repeat;`
+    : `background:${c.grad};`;
   catGrid.innerHTML = CATEGORIAS.map(c => `
     <a class="cat-card" href="categoria.html?cat=${c.id}">
       <div class="cat-thumb" style="${fondoCat(c)}"></div>
