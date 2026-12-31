@@ -1,0 +1,41 @@
+/* Corazones y estrellas decorativos del inicio: siempre detrás del contenido */
+
+/* El body crea su propio contexto de apilado: así z-index:-1 queda encima
+   del fondo de la página y debajo de todo lo demás */
+body{ isolation:isolate; }
+/* El header tiene el mismo color que la página; transparente deja ver el adorno */
+header{ background:transparent; }
+
+.particulas{
+  position:fixed; inset:0; z-index:-1; overflow:hidden; contain:strict;
+  pointer-events:none; user-select:none; -webkit-user-select:none;
+}
+/* La máscara (fija) desvanece al bajar; va en cada columna y no en toda la pantalla */
+.particulas .columna{
+  position:absolute; top:0; bottom:0; width:40px; overflow:hidden;
+  -webkit-mask-image:linear-gradient(#000, rgba(0,0,0,0.6) 55%, rgba(0,0,0,0.05));
+          mask-image:linear-gradient(#000, rgba(0,0,0,0.6) 55%, rgba(0,0,0,0.05));
+}
+.particulas .hoja{
+  position:absolute; left:0; right:0; top:-100%; height:200%;
+  will-change:transform;
+  animation:particulas-caen 22s linear infinite;
+}
+.particulas i{ position:absolute; background:center/contain no-repeat; }
+.particulas i.corazon{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23E26FB6' d='M12 22C9 19 1 14 1 8a5.8 5.8 0 0 1 11-2.6A5.8 5.8 0 0 1 23 8c0 6-8 11-11 14z'/%3E%3C/svg%3E");
+}
+.particulas i.estrella{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23E26FB6' d='M12 1l3.2 7.3 7.8.7-5.9 5.2 1.8 7.8L12 17.9 5.1 22l1.8-7.8L1 9l7.8-.7z'/%3E%3C/svg%3E");
+}
+
+/* Cada hoja baja media altura y vuelve a empezar sin que se note */
+@keyframes particulas-caen{
+  from{ transform:translate3d(0, 0, 0); }
+  to  { transform:translate3d(0, 50%, 0); }
+}
+
+/* Movimiento reducido: el adorno queda quieto */
+@media (prefers-reduced-motion: reduce){
+  .particulas .hoja{ animation:none; will-change:auto; }
+}
