@@ -12,10 +12,10 @@
   for (let i = 0; i < total; i++){
     const p = document.createElement("i");
     p.className = i % 2 ? "estrella" : "corazon";
-    const duracion = 16 + mezcla(i, 0.7548) * 10;      // 16–26 s
+    const duracion = 16 + mezcla(i, 0.618) * 10;       // 16–26 s
     const altura = mezcla(i, 0.5698);                  // 0 arriba, 1 abajo
     const opacidad = 0.55 + mezcla(i, 0.4142) * 0.4;
-    p.style.left = (mezcla(i, 0.618) * 98).toFixed(2) + "%";
+    p.style.left = (mezcla(i, 0.7549) * 98).toFixed(2) + "%";
     p.style.setProperty("--t", (6 + mezcla(i, 0.3247) * 5).toFixed(1) + "px");
     p.style.setProperty("--d", duracion.toFixed(1) + "s");
     p.style.setProperty("--r", (-altura * duracion).toFixed(1) + "s"); // ya repartidas al abrir
