@@ -255,7 +255,7 @@ function renderSeccionesEtiquetas(){
 /* ---------- WHATSAPP ---------- */
 function linkWhatsAppCarrito(){
   const c = leerCarrito();
-  let msg = "Hola, quiero ordenar mi pedido de YVENNE:\n";
+  let msg = "Hola, quiero ordenar mi pedido de ORST:\n";
   let total = 0;
   c.forEach(i => {
     const p = getProducto(i.id);
@@ -268,7 +268,7 @@ function linkWhatsAppCarrito(){
   return `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;
 }
 function linkWhatsAppProducto(p, qty, color){
-  const msg = `Hola, me interesa este producto de YVENNE:\n- ${p.nombre}${color ? " (Color: " + color + ")" : ""} x${qty} - ${fmt(p.precio * qty)}`;
+  const msg = `Hola, me interesa este producto de ORST:\n- ${p.nombre}${color ? " (Color: " + color + ")" : ""} x${qty} - ${fmt(p.precio * qty)}`;
   return `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;
 }
 
@@ -282,16 +282,12 @@ function renderHeader(activo, placeholderBusqueda){
     ["categoria.html?filtro=masvendidos", "Más vendidos", "masvendidos"],
     ["terminos.html", "Términos y Políticas", "terminos"]
   ];
-  /* El inicio usa el logotipo ORST; las demás páginas siguen igual */
-  const logo = activo === "inicio"
-    ? `<a class="logo logo-orst" href="index.html" aria-label="ORST — Inicio"><img src="img/logo-orst.png" alt="ORST" width="1600" height="900"></a>`
-    : `<a class="logo" href="index.html">YVENNE</a>`;
   cont.innerHTML = `
   <header>
     <div class="header-side left icons sans">
       <a class="icon-item" href="favoritos.html"><span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21C12 21 4 14.5 4 9a4.5 4.5 0 0 1 8-2.7A4.5 4.5 0 0 1 20 9c0 5.5-8 12-8 12z"/></svg></span>Favoritos</a>
     </div>
-    ${logo}
+    <a class="logo logo-orst" href="index.html" aria-label="ORST — Inicio"><img src="img/logo-orst.png" alt="ORST" width="1600" height="900"></a>
     <div class="header-side right icons sans">
       <a class="icon-item" href="carrito.html"><span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="cart-badge" data-cart-badge>0</span></span>Carrito <span data-cart-count>0</span></a>
     </div>
@@ -318,7 +314,7 @@ function renderFooter(){
   <footer id="contacto">
     <div class="foot-grid">
       <div class="foot-col">
-        <h3>YVENNE</h3>
+        <h3><span class="logo-orst"><img src="img/logo-orst.png" alt="ORST" width="1600" height="900"></span></h3>
         <p>${CONFIG.footer.descripcion}</p>
       </div>
       <div class="foot-col">
@@ -327,7 +323,7 @@ function renderFooter(){
       </div>
       <div class="foot-col">
         <div class="heading">Ayuda</div>
-        <a href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Hola, tengo una pregunta sobre YVENNE")}" target="_blank" rel="noopener">Contáctanos por WhatsApp</a>
+        <a href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Hola, tengo una pregunta sobre ORST")}" target="_blank" rel="noopener">Contáctanos por WhatsApp</a>
         <a href="index.html#envios">Envíos y entregas</a>
         <a href="terminos.html#terminos">Términos y condiciones</a>
         <a href="terminos.html#privacidad">Política de privacidad</a>
@@ -342,7 +338,7 @@ function renderFooter(){
       </div>` : ""}
     </div>
     <div class="foot-bottom">
-      <div>© ${new Date().getFullYear()} YVENNE. Todos los derechos reservados.</div>
+      <div>© ${new Date().getFullYear()} ORST. Todos los derechos reservados.</div>
       <div>Pagos por transferencia bancaria o efectivo · Entregas dentro de Oaxaca</div>
     </div>
   </footer>`;
