@@ -17,6 +17,14 @@ header{
 .header-side{ flex:1; display:flex; align-items:center; gap:24px; }
 .header-side.right{ justify-content:flex-end; }
 .logo{ font-family:'Bodoni Moda','Georgia',serif; font-size:30px; font-weight:600; letter-spacing:4px; text-align:center; text-transform:uppercase; color:var(--ink); text-decoration:none; }
+/* Logotipo ORST: el PNG original (1600×900) sin editar; aquí solo se oculta su
+   margen blanco. La tinta ocupa x 160–1451, y 116–791 → proporción 1291:675 */
+.logo-orst{ display:block; position:relative; overflow:hidden; height:34px; aspect-ratio:1291/675; background:#fff; }
+.logo-orst img{
+  position:absolute; display:block; max-width:none; height:auto;
+  width:calc(100% * 1600 / 1291);
+  left:calc(-100% * 160 / 1291); top:calc(-100% * 116 / 675);
+}
 .search-row{ padding:16px 48px; border-bottom:1px solid var(--line); }
 .search{
   max-width:520px; margin:0 auto; display:flex; align-items:center;
@@ -135,6 +143,7 @@ footer{ border-top:1px solid var(--line); padding:40px 48px; font-family:-apple-
 @media (max-width:620px){
   header{ padding:14px 16px 0; gap:10px; }
   .logo{ font-size:20px; letter-spacing:2px; }
+  .logo-orst{ height:23px; }
   .icon-item{ font-size:0; gap:0; }
   .search-row{ padding:12px 16px; }
   .marquee-track{ font-size:10.5px; }
