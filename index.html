@@ -4,13 +4,14 @@
 <meta charset="UTF-8">
 <meta name="color-scheme" content="light only">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="YVENNE — Miles de productos para ti y tu hogar, al mejor precio. Entregas dentro de Oaxaca.">
+<meta name="description" content="ORST — Miles de productos para ti y tu hogar, al mejor precio. Entregas dentro de Oaxaca.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/logo-orst.png">
 <link rel="stylesheet" href="css/estilos.css">
 <link rel="stylesheet" href="css/particulas.css">
-<title>YVENNE — Inicio</title>
+<title>ORST — Inicio</title>
 <script>
   // La intro solo se reproduce una vez por sesión
   if (sessionStorage.getItem("yvenneIntroVista")) {
@@ -35,41 +36,20 @@
     to{ opacity:0; visibility:hidden; }
   }
 
-  .splash-word{
-    font-family:'Bodoni Moda',serif; font-weight:600; letter-spacing:10px;
-    font-size:64px; color:#111; text-transform:uppercase;
-    opacity:0; position:absolute; transform-style:preserve-3d;
-    animation: word-in 1.5s cubic-bezier(.22,.9,.32,1) forwards,
-               word-out 0.7s ease forwards 2.1s;
+  /* Logotipo ORST: entra girando, se queda y se expande al salir */
+  #splash .splash-logo{
+    position:absolute; width:min(62vw, 320px); height:auto; opacity:0;
+    animation: logo-in 1.5s cubic-bezier(.22,.9,.32,1) forwards,
+               logo-out 1s cubic-bezier(.5,0,.75,0) forwards 3.4s;
   }
-  @keyframes word-in{
+  @keyframes logo-in{
     0%{ opacity:0; transform: rotateY(-110deg) scale(0.8); filter:blur(4px); }
     55%{ opacity:1; filter:blur(0); }
     100%{ opacity:1; transform: rotateY(0deg) scale(1); }
   }
-  @keyframes word-out{
-    0%{ opacity:1; transform: rotateY(0deg) scale(1); }
-    100%{ opacity:0; transform: rotateY(90deg) scale(0.8); }
-  }
-
-  .splash-mark{
-    position:absolute; width:220px; height:220px; opacity:0;
-    animation: mark-in 0.8s ease forwards 2.5s,
-               mark-expand 1s cubic-bezier(.5,0,.75,0) forwards 3.4s;
-  }
-  .splash-mark svg{ width:100%; height:100%; display:block; }
-  @keyframes mark-in{
-    0%{ opacity:0; transform: scale(0.55) rotateY(-70deg); }
-    100%{ opacity:1; transform: scale(1) rotateY(0deg); }
-  }
-  @keyframes mark-expand{
+  @keyframes logo-out{
     0%{ opacity:1; transform: scale(1); }
     100%{ opacity:0; transform: scale(9); }
-  }
-
-  @media (max-width:620px){
-    .splash-word{ font-size:32px; letter-spacing:5px; }
-    .splash-mark{ width:150px; height:150px; }
   }
 </style>
 <style>
@@ -146,38 +126,7 @@
 <body>
 
 <div id="splash">
-  <span class="splash-word">YVENNE</span>
-
-  <span class="splash-mark">
-    <svg viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <!-- Bold Y left arm: flared top wedge tapering smoothly to a point at the junction -->
-      <path d="M63,98
-               C100,97 138,101 160,113
-               L232,290
-               C227,296 220,299 213,299
-               L86,124
-               C77,113 68,105 63,98 Z" fill="#111"/>
-
-      <!-- Thin hairline: shared Y-right-arm, crosses up to the top right corner -->
-      <line x1="220" y1="300" x2="383" y2="103" stroke="#111" stroke-width="3.2"/>
-
-      <!-- Bold stem continuing from junction down to the V's bottom vertex -->
-      <path d="M213,300
-               C219,302 226,302 232,298
-               L354,548
-               L345,568
-               L336,548 Z" fill="#111"/>
-
-      <!-- Bold V right arm: bottom vertex up to a small top flare -->
-      <path d="M345,568
-               L365,548
-               L470,240
-               C476,224 484,213 494,206
-               C500,220 497,236 490,252
-               L367,565
-               C360,569 352,569 345,568 Z" fill="#111"/>
-    </svg>
-  </span>
+  <span class="splash-logo logo-orst"><img src="img/logo-orst.png" alt="ORST" width="1600" height="900"></span>
 </div>
 
 <div id="siteHeader"></div>

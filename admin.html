@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400..900&display=swap" rel="stylesheet">
-<title>YVENNE — Panel de control</title>
+<title>ORST — Panel de control</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root{ --ink:#111; --muted:#8A8A8A; --line:#E5E5E5; --bg:#FAFAF8; --card:#FFF; --green:#3F6B4A; --rojo:#C0392B; }
@@ -22,6 +22,8 @@
     position:sticky; top:0; z-index:50;
   }
   .brand{ font-family:'Bodoni Moda',serif; font-size:20px; letter-spacing:3px; font-weight:600; }
+  .logo-orst{ display:inline-block; position:relative; overflow:hidden; height:24px; aspect-ratio:1307/691; vertical-align:middle; background:#fff; }
+  .logo-orst img{ position:absolute; max-width:none; height:auto; width:calc(100% * 1600 / 1307); left:calc(-100% * 152 / 1307); top:calc(-100% * 108 / 691); }
   .brand small{ font-family:-apple-system,sans-serif; letter-spacing:0; font-size:11px; color:var(--muted); font-weight:400; margin-left:8px; }
   .topbar .estado{ font-size:11px; color:var(--muted); }
   .topbar .estado.guardado{ color:var(--green); }
@@ -176,7 +178,7 @@
 <!-- Login -->
 <div id="loginVelo" style="position:fixed; inset:0; background:#FAFAF8; z-index:200; display:flex; align-items:center; justify-content:center; padding:20px;">
   <div style="background:#fff; border:1px solid var(--line); border-radius:16px; padding:30px; width:100%; max-width:360px;">
-    <div class="brand" style="text-align:center; margin-bottom:6px;">YVENNE</div>
+    <div class="brand" style="text-align:center; margin-bottom:6px;"><span class="logo-orst"><img src="img/logo-orst.png" alt="ORST" width="1600" height="900"></span></div>
     <p class="ayuda" style="text-align:center;">Panel de control — inicia sesión</p>
     <label>Correo</label>
     <input type="text" id="loginEmail" autocomplete="username">
@@ -189,7 +191,7 @@
 </div>
 
 <div class="topbar">
-  <div class="brand">YVENNE <small>Panel de control</small></div>
+  <div class="brand"><span class="logo-orst"><img src="img/logo-orst.png" alt="ORST" width="1600" height="900"></span> <small>Panel de control</small></div>
   <div style="display:flex; align-items:center; gap:12px;">
     <div class="estado" id="estadoGuardado">—</div>
     <button class="btn mini sec" onclick="salir()">Salir</button>
@@ -455,7 +457,7 @@
   </div>
 </div>
 
-<footer>Panel de control YVENNE · Los cambios se publican descargando el paquete y subiéndolo a tu hosting</footer>
+<footer>Panel de control ORST · Los cambios se publican descargando el paquete y subiéndolo a tu hosting</footer>
 
 <script src="js/datos.js"></script>
 <script src="js/nube.js"></script>
@@ -1297,7 +1299,7 @@ async function pintarResumen(){
 function generarDatosJS(){
   const fecha = new Date().toLocaleString("es-MX");
   return `/* ============================================================
-   YVENNE — RESPALDO LOCAL DE LA TIENDA
+   ORST — RESPALDO LOCAL DE LA TIENDA
    Descargado del panel: ${fecha}
    La tienda usa este archivo solo si la nube no responde.
    ============================================================ */

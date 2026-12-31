@@ -18,12 +18,12 @@ header{
 .header-side.right{ justify-content:flex-end; }
 .logo{ font-family:'Bodoni Moda','Georgia',serif; font-size:30px; font-weight:600; letter-spacing:4px; text-align:center; text-transform:uppercase; color:var(--ink); text-decoration:none; }
 /* Logotipo ORST: el PNG original (1600×900) sin editar; aquí solo se oculta su
-   margen blanco. La tinta ocupa x 160–1451, y 116–791 → proporción 1291:675 */
-.logo-orst{ display:block; position:relative; overflow:hidden; height:34px; aspect-ratio:1291/675; background:#fff; }
+   margen blanco. La tinta ocupa x 160–1451, y 116–791; con 8 px de holgura → 1307:691 */
+.logo-orst{ display:block; position:relative; overflow:hidden; height:34px; aspect-ratio:1307/691; background:#fff; }
 .logo-orst img{
   position:absolute; display:block; max-width:none; height:auto;
-  width:calc(100% * 1600 / 1291);
-  left:calc(-100% * 160 / 1291); top:calc(-100% * 116 / 675);
+  width:calc(100% * 1600 / 1307);
+  left:calc(-100% * 152 / 1307); top:calc(-100% * 108 / 691);
 }
 .search-row{ padding:16px 48px; border-bottom:1px solid var(--line); }
 .search{
@@ -131,6 +131,7 @@ section h2{ font-size:22px; margin-bottom:20px; }
 footer{ border-top:1px solid var(--line); padding:40px 48px; font-family:-apple-system,sans-serif; }
 .foot-grid{ display:flex; gap:80px; flex-wrap:wrap; margin-bottom:30px; }
 .foot-col h3{ font-family:'Bodoni Moda','Georgia',serif; font-size:20px; letter-spacing:2px; margin-bottom:10px; }
+.foot-col h3 .logo-orst{ height:26px; width:max-content; }
 .foot-col p{ font-size:13px; color:var(--muted); max-width:220px; line-height:1.5; }
 .foot-col .heading{ font-size:13px; font-weight:700; margin-bottom:12px; }
 .foot-col a{ display:block; font-size:13px; color:var(--muted); text-decoration:none; margin-bottom:8px; }
